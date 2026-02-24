@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GymPlan</title>
+<title>DR Performance</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏋️</text></svg>">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -155,7 +155,7 @@ function prog(plans){var t=0,d=0;plans.forEach(function(p){p.sess.forEach(functi
 
 // ═══ LOGIN ═══
 function rLogin(a){
-  a.innerHTML='<div class="ct" style="text-align:center;padding-top:50px"><div style="font-size:44px;margin-bottom:6px">🏋️</div><h1 style="font-size:22px;font-weight:800;color:#222">GymPlan</h1><p style="color:#999;font-size:13px;margin-bottom:20px">Ingresá con tu nombre y PIN</p><input class="f" id="ln" placeholder="Nombre" style="margin-bottom:8px"><input class="f" id="lp" type="password" placeholder="PIN" maxlength="4"><div id="le" class="er"></div><button class="pb" id="lg">Ingresar</button><div style="margin-top:24px;padding:12px;background:#efefef;border-radius:10px;text-align:left;font-size:12px;color:#888;line-height:1.7"><b style="color:#555">Demo:</b><br>🏋️ <b>Coach Demo</b> / 1234<br>💪 <b>Catuzzi Stefano</b> / 0000<br>💪 <b>María López</b> / 1111</div></div>';
+  a.innerHTML='<div class="ct" style="text-align:center;padding-top:50px"><div style="font-size:44px;margin-bottom:6px">🏋️</div><h1 style="font-size:22px;font-weight:800;color:#222">DR Performance</h1><p style="color:#999;font-size:13px;margin-bottom:20px">Ingresá con tu nombre y PIN</p><input class="f" id="ln" placeholder="Nombre" style="margin-bottom:8px"><input class="f" id="lp" type="password" placeholder="PIN (4 números)" maxlength="4" inputmode="numeric"><div id="le" class="er"></div><button class="pb" id="lg">Ingresar</button><p style="margin-top:16px;font-size:11px;color:#aaa">Si es tu primera vez, ingresá con tu nombre y PIN 0000.<br>Después podés cambiar tu PIN desde tu perfil.</p></div>';
   setTimeout(function(){document.getElementById("lg").onclick=doLogin;document.getElementById("lp").onkeydown=function(e){if(e.key==="Enter")doLogin();};},0);
 }
 async function doLogin(){
@@ -173,10 +173,10 @@ async function doLogin(){
 function rDash(a){
   hdr(a,"Mis Alumnos","ENTRENADOR");
   var c='<div class="ct"><div style="display:flex;gap:8px;margin-bottom:10px"><div class="si"><b style="font-size:20px">'+DB.a.length+'</b><div style="font-size:10px;color:#aaa">Alumnos</div></div><div class="si"><b style="font-size:20px">'+DB.a.reduce(function(x,y){return x+y.plans.length},0)+'</b><div style="font-size:10px;color:#aaa">Planes</div></div></div>';
-  DB.a.forEach(function(x,i){var p=prog(x.plans);c+='<div class="cd" data-ai="'+i+'"><div class="av">'+x.name[0]+'</div><div style="flex:1"><div style="font-weight:600;font-size:14px">'+esc(x.name)+'</div><div style="font-size:11px;color:#888">'+x.plans.length+' planes · PIN: '+x.pin+'</div>'+(p>0?'<div class="pg"><div style="width:'+p+'%;background:'+(p===100?'#5a5':'#c80')+'"></div></div>':'')+'</div><span style="color:#ccc">▸</span></div>';});
+  DB.a.forEach(function(x,i){var p=prog(x.plans);c+='<div class="cd" data-ai="'+i+'"><div class="av">'+x.name[0]+'</div><div style="flex:1"><div style="font-weight:600;font-size:14px">'+esc(x.name)+'</div><div style="font-size:11px;color:#888">'+x.plans.length+' planes · PIN: '+x.pin+'</div>'+(p>0?'<div class="pg"><div style="width:'+p+'%;background:'+(p===100?'#5a5':'#c80')+'"></div></div>':'')+'</div><button class="db" data-del="'+i+'" title="Eliminar">🗑</button><span style="color:#ccc">▸</span></div>';});
   c+='<button class="fb" id="adda">+</button></div>';
   a.insertAdjacentHTML("beforeend",c);
-  setTimeout(function(){document.querySelectorAll("[data-ai]").forEach(function(el){el.onclick=function(){ATH=DB.a[parseInt(el.dataset.ai)];TAB="plans";SCR="prof";R();};});document.getElementById("adda").onclick=function(){var n=prompt("Nombre:");if(!n)return;DB.a.push({id:uid(),name:n,pin:prompt("PIN (def:0000):")||"0000",plans:[],vid:[]});saveData();R();};},0);
+  setTimeout(function(){document.querySelectorAll("[data-ai]").forEach(function(el){el.onclick=function(e){if(e.target.dataset.del!==undefined)return;ATH=DB.a[parseInt(el.dataset.ai)];TAB="plans";SCR="prof";R();};});document.querySelectorAll("[data-del]").forEach(function(el){el.onclick=function(e){e.stopPropagation();if(confirm("¿Eliminar alumno y todos sus datos?")){DB.a.splice(parseInt(el.dataset.del),1);saveData();R();}};});document.getElementById("adda").onclick=function(){var n=prompt("Nombre del alumno:");if(!n)return;DB.a.push({id:uid(),name:n,pin:"0000",plans:[],vid:[]});saveData();alert("✅ Alumno creado con PIN: 0000\nEl alumno puede cambiarlo al ingresar.");R();};},0);
 }
 
 // ═══ PROFILE ═══
@@ -186,6 +186,7 @@ function rProf(a){
   var p=prog(ATH.plans),vids=ATH.vid||[];
   var c='<div class="ct"><div class="sc" style="text-align:center;padding:18px"><div class="av" style="width:48px;height:48px;font-size:19px;margin:0 auto 6px">'+ATH.name[0]+'</div><div style="font-weight:700;font-size:15px">'+esc(ATH.name)+'</div><div style="font-size:12px;color:#888">'+ATH.plans.length+' planes · '+vids.length+' videos</div>'+(p>0?'<div class="pg" style="height:6px;margin-top:8px"><div style="height:6px;width:'+p+'%;background:'+(p===100?'#5a5':'#c80')+'"></div></div><div style="font-size:11px;color:#888;margin-top:4px">'+p+'%</div>':'')+'</div>';
   c+='<div class="tb"><button class="ti '+(TAB==="plans"?"to":"tf")+'" id="tp">📋 Planes</button><button class="ti '+(TAB==="videos"?"to":"tf")+'" id="tv">🎥 Videos</button></div>';
+  if(!co)c+='<button class="ab" id="chpin" style="margin-bottom:10px">🔒 Cambiar mi PIN</button>';
   if(TAB==="plans"){
     if(ATH.plans.length===0)c+='<p style="text-align:center;color:#aaa;padding:24px;font-size:13px">'+(co?"Creá un plan":"Sin planes aún")+'</p>';
     ATH.plans.forEach(function(pl,i){var pp=prog([pl]);c+='<div class="cd" data-pi="'+i+'"><div style="flex:1"><div style="font-weight:600;font-size:13px">'+esc(pl.name)+'</div><div style="font-size:11px;color:#888">'+pl.weeks+' sem · '+pl.sess.length+' ses</div>'+(pp>0?'<div class="pg"><div style="width:'+pp+'%;background:'+(pp===100?'#5a5':'#c80')+'"></div></div>':'')+'</div>'+(co?'<button class="db" data-dp="'+i+'">🗑</button>':'')+'<span style="color:#ccc">▸</span></div>';});
@@ -198,7 +199,7 @@ function rProf(a){
   c+='</div>';a.insertAdjacentHTML("beforeend",c);
   setTimeout(function(){
     document.getElementById("tp").onclick=function(){TAB="plans";R();};document.getElementById("tv").onclick=function(){TAB="videos";R();};
-    document.querySelectorAll("[data-pi]").forEach(function(el){el.onclick=function(e){if(e.target.dataset.dp!==undefined)return;PLN=ATH.plans[parseInt(el.dataset.pi)];SCR="plan";R();};});
+    var cp=document.getElementById("chpin");if(cp)cp.onclick=function(){var o=prompt("PIN actual:");if(o!==ATH.pin){alert("PIN incorrecto");return;}var n1=prompt("Nuevo PIN (4 números):");if(!n1||n1.length!==4||isNaN(n1)){alert("El PIN debe ser de 4 números");return;}var n2=prompt("Repetí el nuevo PIN:");if(n1!==n2){alert("Los PINs no coinciden");return;}ATH.pin=n1;saveData();alert("✅ PIN cambiado con éxito");};    document.querySelectorAll("[data-pi]").forEach(function(el){el.onclick=function(e){if(e.target.dataset.dp!==undefined)return;PLN=ATH.plans[parseInt(el.dataset.pi)];SCR="plan";R();};});
     document.querySelectorAll("[data-dp]").forEach(function(el){el.onclick=function(e){e.stopPropagation();if(confirm("¿Eliminar plan?")){ATH.plans.splice(parseInt(el.dataset.dp),1);saveData();R();}};});
     document.querySelectorAll("[data-dv]").forEach(function(el){el.onclick=function(){if(confirm("¿Eliminar video?")){ATH.vid.splice(parseInt(el.dataset.dv),1);saveData();R();}};});
     var ap=document.getElementById("addp");if(ap)ap.onclick=function(){ATH.plans.push({id:uid(),name:"Nuevo Plan",weeks:5,sess:[]});saveData();R();};
